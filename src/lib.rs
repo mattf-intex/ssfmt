@@ -92,9 +92,13 @@ pub fn format_default(value: f64, format_code: &str) -> Result<String, ParseErro
 /// Excel stores built-in format IDs (0-49) in .xlsx files. This function
 /// looks up the format code for the given ID and formats the value.
 ///
+/// For locale-dependent format IDs (14 and 22), the format code is taken from
+/// `opts.locale` (e.g., `short_date_format` for ID 14). For all other IDs,
+/// the static built-in format table is used.
+///
 /// # Arguments
 /// * `value` - The numeric value to format
-/// * `format_id` - The built-in format ID (e.g., 0 for "General", 14 for "m/d/yy")
+/// * `format_id` - The built-in format ID (e.g., 0 for "General", 14 for short date)
 /// * `opts` - Format options (date system, locale)
 ///
 /// # Returns
@@ -105,18 +109,34 @@ pub fn format_default(value: f64, format_code: &str) -> Result<String, ParseErro
 /// ```
 /// use ssfmt::{format_with_id, FormatOptions};
 ///
-/// let opts = FormatOptions::default();
+/// let opts = FormatOptions::default(); // en-US locale
 /// assert_eq!(format_with_id(1234.56, 0, &opts).unwrap(), "1234.56"); // General
-/// assert_eq!(format_with_id(1234.56, 2, &opts).unwrap(), "1234.56"); // 0.00
+/// assert_eq!(format_with_id(46027.0, 14, &opts).unwrap(), "01/05/2026"); // Short date (US)
 /// ```
 pub fn format_with_id(
     value: f64,
     format_id: u32,
     opts: &FormatOptions,
 ) -> Result<String, ParseError> {
-    let format_code = format_code_from_id(format_id)
+    // Check locale-dependent format IDs first, then fall back to static table
+    let format_code = locale_format_code(format_id, &opts.locale)
+        .or_else(|| format_code_from_id(format_id))
         .ok_or(ParseError::InvalidFormatId(format_id))?;
     format(value, format_code, opts)
+}
+
+/// Get the locale-dependent format code for a built-in format ID.
+///
+/// Some built-in format IDs (14, 22) are locale-dependent in Excel
+/// (marked with `*` in the Format Cells dialog). This function returns
+/// the locale-specific format code for those IDs, or `None` for IDs
+/// that are not locale-dependent.
+pub fn locale_format_code<'a>(format_id: u32, locale: &'a Locale) -> Option<&'a str> {
+    match format_id {
+        14 => Some(locale.short_date_format),
+        22 => Some(locale.short_datetime_format),
+        _ => None,
+    }
 }
 
 /// Format a value using a built-in format ID with default options.

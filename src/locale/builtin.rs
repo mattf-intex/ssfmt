@@ -12,6 +12,12 @@ pub struct Locale {
     pub month_names_full: [&'static str; 12],
     pub day_names_short: [&'static str; 7],
     pub day_names_full: [&'static str; 7],
+    /// Format code for built-in numFmtId 14 (locale-aware short date).
+    /// Excel marks this with `*` in the Format Cells dialog.
+    pub short_date_format: &'static str,
+    /// Format code for built-in numFmtId 22 (locale-aware short date + time).
+    /// Excel marks this with `*` in the Format Cells dialog.
+    pub short_datetime_format: &'static str,
 }
 
 impl Default for Locale {
@@ -56,6 +62,8 @@ impl Locale {
                 "Friday",
                 "Saturday",
             ],
+            short_date_format: "mm/dd/yyyy",
+            short_datetime_format: "mm/dd/yyyy h:mm",
         }
     }
 }

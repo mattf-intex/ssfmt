@@ -12,6 +12,10 @@
 /// Excel stores format IDs in .xlsx files (numFmtId attribute), but the actual
 /// format codes are implied for IDs in the range 0-49. Custom formats start at 164.
 ///
+/// **Note:** Some format IDs (14, 22) are locale-dependent in Excel. This function
+/// returns a static fallback for those. Use [`format_with_id`] instead, which
+/// consults the locale via [`locale_format_code`] for locale-dependent IDs.
+///
 /// # Arguments
 /// * `id` - The numeric format ID from the spreadsheet file
 ///
@@ -25,7 +29,7 @@
 ///
 /// assert_eq!(format_code_from_id(0), Some("General"));
 /// assert_eq!(format_code_from_id(1), Some("0"));
-/// assert_eq!(format_code_from_id(14), Some("m/d/yy"));
+/// assert_eq!(format_code_from_id(14), Some("m/d/yy")); // Static fallback; locale uses mm/dd/yyyy for en-US
 /// assert_eq!(format_code_from_id(164), None); // Custom format
 /// ```
 pub fn format_code_from_id(id: u32) -> Option<&'static str> {
@@ -40,7 +44,7 @@ pub fn format_code_from_id(id: u32) -> Option<&'static str> {
         11 => Some("0.00E+00"),
         12 => Some("# ?/?"),
         13 => Some("# ??/??"),
-        14 => Some("m/d/yy"), // Excel uses this, not spec's "mm-dd-yy"
+        14 => Some("m/d/yy"), // Locale-dependent; format_with_id uses Locale.short_date_format instead
         15 => Some("d-mmm-yy"),
         16 => Some("d-mmm"),
         17 => Some("mmm-yy"),
@@ -48,7 +52,7 @@ pub fn format_code_from_id(id: u32) -> Option<&'static str> {
         19 => Some("h:mm:ss AM/PM"),
         20 => Some("h:mm"),
         21 => Some("h:mm:ss"),
-        22 => Some("m/d/yy h:mm"),
+        22 => Some("m/d/yy h:mm"), // Locale-dependent; format_with_id uses Locale.short_datetime_format instead
         37 => Some("#,##0 ;(#,##0)"),
         38 => Some("#,##0 ;[Red](#,##0)"),
         39 => Some("#,##0.00;(#,##0.00)"),
