@@ -26,6 +26,21 @@ pub struct Locale {
     /// Format code for built-in numFmtId 22 (locale-aware short date + time).
     /// Excel marks this with `*` in the Format Cells dialog.
     pub short_datetime_format: &'static str,
+    /// Format code for built-in numFmtId 37 (accounting without decimals).
+    /// ECMA-376: `#,##0 ;(#,##0)` - Excel US uses `_)` padding for column alignment.
+    pub accounting_format_37: &'static str,
+    /// Format code for built-in numFmtId 38 (accounting without decimals, red negative).
+    /// ECMA-376: `#,##0 ;[Red](#,##0)` - Excel US uses `_)` padding.
+    pub accounting_format_38: &'static str,
+    /// Format code for built-in numFmtId 39 (accounting with decimals).
+    /// ECMA-376: `#,##0.00;(#,##0.00)` - Excel US uses `_)` padding.
+    pub accounting_format_39: &'static str,
+    /// Format code for built-in numFmtId 40 (accounting with decimals, red negative).
+    /// ECMA-376: `#,##0.00;[Red](#,##0.00)` - Excel US uses `_)` padding.
+    pub accounting_format_40: &'static str,
+    /// Format code for built-in numFmtId 47 (time with fractional seconds).
+    /// ECMA-376: `mmss.0` - Excel US uses `mm:ss.0` (with colon).
+    pub time_format_47: &'static str,
 }
 
 impl Default for Locale {
@@ -76,6 +91,13 @@ impl Locale {
             date_dmmm_format: "dd-mmm",
             date_mmmyy_format: "mmm-yy",
             short_datetime_format: "mm/dd/yyyy h:mm",
+            // Excel US-English accounting formats use _) for padding to align columns
+            accounting_format_37: "#,##0_);(#,##0)",
+            accounting_format_38: "#,##0_);[Red](#,##0)",
+            accounting_format_39: "#,##0.00_);(#,##0.00)",
+            accounting_format_40: "#,##0.00_);[Red](#,##0.00)",
+            // Excel US-English uses colon separator in time format 47
+            time_format_47: "mm:ss.0",
         }
     }
 }

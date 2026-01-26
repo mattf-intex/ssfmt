@@ -128,7 +128,7 @@ pub fn format_with_id(
 /// Get the locale-dependent format code for a built-in format ID.
 ///
 /// Some built-in format IDs are locale-dependent in Excel. IDs 14 and 22 are
-/// marked with `*` in the Format Cells dialog. Other date format IDs (15-17)
+/// marked with `*` in the Format Cells dialog. Other format IDs (15-17, 37-40, 47)
 /// vary between ECMA-376 spec and Excel's actual implementation per locale.
 ///
 /// This function returns the locale-specific format code for those IDs,
@@ -140,6 +140,11 @@ pub fn locale_format_code<'a>(format_id: u32, locale: &'a Locale) -> Option<&'a 
         16 => Some(locale.date_dmmm_format),
         17 => Some(locale.date_mmmyy_format),
         22 => Some(locale.short_datetime_format),
+        37 => Some(locale.accounting_format_37),
+        38 => Some(locale.accounting_format_38),
+        39 => Some(locale.accounting_format_39),
+        40 => Some(locale.accounting_format_40),
+        47 => Some(locale.time_format_47),
         _ => None,
     }
 }
