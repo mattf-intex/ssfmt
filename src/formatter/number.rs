@@ -194,14 +194,9 @@ pub fn analyze_format(section: &Section) -> FormatAnalysis {
                     suffix_parts.push(part.clone());
                 }
             }
-            FormatPart::Skip(c) => {
-                // Skip adds space equivalent to character width
-                if !seen_digit {
-                    prefix_parts.push(FormatPart::Literal(" ".to_string()));
-                } else {
-                    suffix_parts.push(FormatPart::Literal(" ".to_string()));
-                }
-                let _ = c; // suppress unused warning
+            FormatPart::Skip(_) => {
+                // Skip (_) is for alignment only - it does not produce visible output
+                // in the cell value, just reserves width for alignment purposes
             }
             _ => {
                 // Handle other parts as literals in prefix/suffix
@@ -727,7 +722,8 @@ fn count_part_chars(parts: &[FormatPart]) -> usize {
             FormatPart::Locale(locale_code) => {
                 locale_code.currency.as_ref().map_or(0, |s| s.len())
             }
-            FormatPart::Percent => 1,
+            FormatPart::Percent | FormatPart::Fill(_) => 1,
+            FormatPart::Skip(_) => 0, // Skip produces no output
             _ => 0,
         }
     }).sum()
@@ -755,6 +751,8 @@ fn build_result(
                 }
             }
             FormatPart::Percent => result.push('%'),
+            FormatPart::Skip(_) => {} // Skip is for alignment only, no output
+            FormatPart::Fill(ch) => result.push(*ch),
             _ => {}
         }
     }
@@ -772,6 +770,8 @@ fn build_result(
                 }
             }
             FormatPart::Percent => result.push('%'),
+            FormatPart::Skip(_) => {} // Skip is for alignment only, no output
+            FormatPart::Fill(ch) => result.push(*ch),
             _ => {}
         }
     }
