@@ -15,6 +15,14 @@ pub struct Locale {
     /// Format code for built-in numFmtId 14 (locale-aware short date).
     /// Excel marks this with `*` in the Format Cells dialog.
     pub short_date_format: &'static str,
+    /// Format code for built-in numFmtId 15 (d-mmm-yy per ECMA-376).
+    /// Excel US-English uses dd-mmm-yy (with leading zero on day).
+    pub date_dmmmyy_format: &'static str,
+    /// Format code for built-in numFmtId 16 (d-mmm per ECMA-376).
+    /// Excel US-English uses dd-mmm (with leading zero on day).
+    pub date_dmmm_format: &'static str,
+    /// Format code for built-in numFmtId 17 (mmm-yy per ECMA-376).
+    pub date_mmmyy_format: &'static str,
     /// Format code for built-in numFmtId 22 (locale-aware short date + time).
     /// Excel marks this with `*` in the Format Cells dialog.
     pub short_datetime_format: &'static str,
@@ -63,6 +71,10 @@ impl Locale {
                 "Saturday",
             ],
             short_date_format: "mm/dd/yyyy",
+            // Excel US-English uses leading zeros on day for these formats
+            date_dmmmyy_format: "dd-mmm-yy",
+            date_dmmm_format: "dd-mmm",
+            date_mmmyy_format: "mmm-yy",
             short_datetime_format: "mm/dd/yyyy h:mm",
         }
     }
