@@ -380,7 +380,12 @@ pub fn format_number(
     let decimal_places = analysis.decimal_places();
     let effective_decimal_places = decimal_places.min(15);
     let multiplier = 10_f64.powi(effective_decimal_places as i32);
-    let rounded = (adjusted_value * multiplier).round() / multiplier;
+    // Add a tiny epsilon to handle floating-point imprecision near midpoints.
+    // Example: 0.03625 * 100 = 3.6249999999999996 (should round to 3.63, not 3.62)
+    // The epsilon is scaled to the magnitude of the value being rounded.
+    let scaled = adjusted_value * multiplier;
+    let epsilon = scaled.abs() * f64::EPSILON * 8.0;  // Small nudge for near-midpoint values
+    let rounded = (scaled + epsilon.copysign(scaled)).round() / multiplier;
 
     // Format the number with placeholders
     let formatted = format_with_placeholders(rounded, &analysis, opts);
