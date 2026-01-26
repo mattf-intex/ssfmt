@@ -145,9 +145,9 @@ pub fn format_date(
                 // Skip width of character - add a space for alignment
                 result.push(*c);
             }
-            FormatPart::Fill(_) => {
-                // Fill characters are handled at a higher level
-                // For now, just skip
+            FormatPart::Fill(ch) => {
+                // Fill character - output once (Excel repeats to fill column width)
+                result.push(*ch);
             }
             FormatPart::ThousandsSeparator => {
                 // In date formats, the thousands separator (,) is just a literal comma

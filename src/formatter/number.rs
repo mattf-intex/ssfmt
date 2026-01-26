@@ -312,8 +312,9 @@ pub fn format_number(
                     }
                     FormatPart::Percent => result.push('%'),
                     FormatPart::Skip(_) => result.push(' '),
-                    FormatPart::Fill(_) => {
-                        // Fill character - for now just skip it
+                    FormatPart::Fill(ch) => {
+                        // Fill character - output once (Excel repeats to fill column width)
+                        result.push(*ch);
                     }
                     FormatPart::GeneralNumber => {
                         // Already handled - skip
@@ -335,9 +336,9 @@ pub fn format_number(
                     }
                     FormatPart::Percent => result.push('%'),
                     FormatPart::Skip(_) => result.push(' '),
-                    FormatPart::Fill(_) => {
-                        // Fill character - for now just skip it in literal-only formats
-                        // TODO: implement proper fill behavior with available width
+                    FormatPart::Fill(ch) => {
+                        // Fill character - output once (Excel repeats to fill column width)
+                        result.push(*ch);
                     }
                     _ => {}
                 }
