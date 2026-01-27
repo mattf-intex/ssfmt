@@ -377,16 +377,15 @@ pub fn fallback_format(value: f64) -> String {
         // Excel's General format shows up to 11 characters total (including decimal point)
         // but we need to be smart about significant figures
 
-        // Try to format with enough precision to show the value accurately
-        // but within Excel's 11-digit display limit
+        // Format with enough precision to preserve significant digits
+        // Excel's General format shows all significant digits of a value
+        // We use 15 decimals (f64 precision limit) and trim trailing zeros
         let formatted = if abs_value >= 1.0 {
-            // For numbers >= 1, format with appropriate decimal places
+            // For numbers >= 1, format with enough decimal places to preserve precision
+            // Use up to 15 decimal places (f64 precision), then we'll trim trailing zeros
             let integer_digits = abs_value.log10().floor() as usize + 1;
-            let decimal_places = if integer_digits >= 10 {
-                0
-            } else {
-                (10 - integer_digits).min(10)
-            };
+            // Limit decimal places so total significant digits don't exceed 15
+            let decimal_places = 15usize.saturating_sub(integer_digits);
             format!("{:.prec$}", value, prec = decimal_places)
         } else {
             // For numbers < 1, format with up to 9 decimal places (to fit in 11 chars: "0." + 9 digits)
