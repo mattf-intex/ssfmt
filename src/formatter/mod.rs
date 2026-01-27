@@ -175,19 +175,40 @@ impl NumberFormat {
     /// Format a text value using this format code.
     ///
     /// If this format has a text section (4th section), it will be used.
+    /// If the format is a single text section (like "@*."), that section is used.
     /// Otherwise, the text is returned as-is.
     pub fn format_text(&self, text: &str, _opts: &FormatOptions) -> String {
         let sections = self.sections();
 
         // Text section is the 4th section if present
-        if sections.len() >= 4 {
-            let text_section = &sections[3];
+        let text_section = if sections.len() >= 4 {
+            Some(&sections[3])
+        } else if sections.len() == 1 && sections[0].metadata.format_type == crate::ast::FormatType::Text {
+            // Single text section format like "@*."
+            Some(&sections[0])
+        } else {
+            None
+        };
+
+        if let Some(section) = text_section {
             let mut result = String::new();
 
-            for part in &text_section.parts {
+            for part in &section.parts {
                 match part {
                     FormatPart::TextPlaceholder => result.push_str(text),
                     FormatPart::Literal(s) | FormatPart::EscapedLiteral(s) => result.push_str(s),
+                    FormatPart::Fill(ch) => {
+                        // Fill character repeats to fill remaining width
+                        // Since we don't know the target width, use a reasonable default
+                        // Excel typically fills to the cell width; we'll add enough to be visible
+                        let current_len = result.len();
+                        let target_width = 80; // Reasonable default column width in characters
+                        if current_len < target_width {
+                            for _ in 0..(target_width - current_len) {
+                                result.push(*ch);
+                            }
+                        }
+                    }
                     _ => {}
                 }
             }
