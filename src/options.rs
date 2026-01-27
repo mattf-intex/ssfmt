@@ -29,4 +29,8 @@ pub struct FormatOptions {
     pub date_system: DateSystem,
     /// The locale for formatting.
     pub locale: Locale,
+    /// The target width for fill characters (used in text formats like "@*.").
+    /// If None, defaults to 80 characters.
+    /// Excel uses the column width (in characters) for this.
+    pub fill_width: Option<usize>,
 }

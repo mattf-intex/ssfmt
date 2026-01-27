@@ -177,7 +177,7 @@ impl NumberFormat {
     /// If this format has a text section (4th section), it will be used.
     /// If the format is a single text section (like "@*."), that section is used.
     /// Otherwise, the text is returned as-is.
-    pub fn format_text(&self, text: &str, _opts: &FormatOptions) -> String {
+    pub fn format_text(&self, text: &str, opts: &FormatOptions) -> String {
         let sections = self.sections();
 
         // Text section is the 4th section if present
@@ -199,10 +199,10 @@ impl NumberFormat {
                     FormatPart::Literal(s) | FormatPart::EscapedLiteral(s) => result.push_str(s),
                     FormatPart::Fill(ch) => {
                         // Fill character repeats to fill remaining width
-                        // Since we don't know the target width, use a reasonable default
-                        // Excel typically fills to the cell width; we'll add enough to be visible
+                        // Use opts.fill_width if provided, otherwise default to 80
+                        // Excel uses the column width in characters for this
                         let current_len = result.len();
-                        let target_width = 80; // Reasonable default column width in characters
+                        let target_width = opts.fill_width.unwrap_or(80);
                         if current_len < target_width {
                             for _ in 0..(target_width - current_len) {
                                 result.push(*ch);
