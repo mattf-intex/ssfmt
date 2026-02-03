@@ -105,7 +105,8 @@ impl NumberFormat {
         // Add minus sign for single-section formats with negative values
         // Note: format_number uses abs(value), so it never includes the minus sign
         // Exception: Fraction and scientific notation formats add their own minus sign
-        if need_minus_sign {
+        // Exception: Don't add minus sign if the formatted result is zero (e.g., "-$0" should be "$0")
+        if need_minus_sign && !is_formatted_zero(&result) {
             result.insert(0, '-');
         }
 
@@ -292,6 +293,16 @@ impl NumberFormat {
 
         Ok(result)
     }
+}
+
+/// Checks if a formatted string represents zero.
+/// Returns true if the string contains only zeros, whitespace, and non-digit
+/// formatting characters (currency symbols, separators, etc.).
+/// This is used to avoid displaying "-$0" when the value rounds to zero.
+fn is_formatted_zero(s: &str) -> bool {
+    // Check if all digit characters are zeros
+    let has_non_zero_digit = s.chars().any(|c| c.is_ascii_digit() && c != '0');
+    !has_non_zero_digit
 }
 
 /// Fallback formatting for when the format code cannot be applied.
